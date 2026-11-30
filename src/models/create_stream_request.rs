@@ -44,7 +44,7 @@ pub struct CreateStreamRequest {
         skip_serializing_if = "Option::is_none"
     )]
     pub time_column: Option<Option<String>>,
-    /// Format of `time_column`: `ns`, `us`, `ms` or `s` for an integer since the Unix epoch, or `rfc3339` for text. Required with `time_column`, and only allowed with it.
+    /// Format of `time_column`: `ns`, `us`, `ms` or `s` for an integer since the Unix epoch, or `rfc3339` for text. Required with `time_column`, and only allowed with it. Each row's time must be from 1970-01-01T00:00:00Z up to 2200-01-01T00:00:00Z, so a request whose times are in another unit, such as nanoseconds sent to an `ms` stream, is refused.
     #[serde(
         rename = "time_unit",
         default,
