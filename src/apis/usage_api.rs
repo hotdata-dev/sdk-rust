@@ -20,19 +20,24 @@ pub enum GetUsageError {
     UnknownValue(serde_json::Value),
 }
 
-/// Get bytes scanned and query count since `since`, plus current storage size. Set `since` to the start of your billing period so the totals match your invoice.
+/// Get bytes scanned, query count and stream bytes ingested from `since` up to `until`, plus current storage size. Set `since` and `until` to the start and end of your billing period so the totals match your invoice.
 pub async fn get_usage(
     configuration: &configuration::Configuration,
     since: Option<&str>,
+    until: Option<&str>,
 ) -> Result<models::WorkspaceUsageResponse, Error<GetUsageError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_query_since = since;
+    let p_query_until = until;
 
     let uri_str = format!("{}/v1/usage", configuration.base_path);
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
     if let Some(ref param_value) = p_query_since {
         req_builder = req_builder.query(&[("since", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_until {
+        req_builder = req_builder.query(&[("until", &param_value.to_string())]);
     }
     if let Some(ref user_agent) = configuration.user_agent {
         req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
