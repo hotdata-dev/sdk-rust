@@ -54,7 +54,7 @@ pub enum IngestStreamHandlerError {
     UnknownValue(serde_json::Value),
 }
 
-/// Create a stream: a table you post span or log rows to without declaring its columns. The first request sets the columns from its rows. Each key becomes a column typed from its values, and each key inside an object field also gets its own `field.key` column. Use `columns` to set a column's type or role in advance.  The table is partitioned by day of its time column. With no `time_column`, Hotdata adds `_ingested_at` and sets it to the time each request arrives. The stream's status is `waiting_for_data` until the first request. Streams are available only where they are enabled.
+/// Create a stream: a table you post span or log rows to without declaring its columns. The first request sets the columns from its rows. Each key becomes a column typed from its values, and each key inside an object field also gets its own `field.key` column. A key may hold any character but a control character. Use `columns` to set a column's type or role in advance.  The table is partitioned by day of its time column. With no `time_column`, Hotdata adds `_ingested_at` and sets it to the time each request arrives. The stream's status is `waiting_for_data` until the first request. Streams are available only where they are enabled.
 pub async fn create_stream_handler(
     configuration: &configuration::Configuration,
     database_id: &str,
@@ -247,7 +247,7 @@ pub async fn get_stream_handler(
     }
 }
 
-/// Append rows to a stream. The body is a JSON object with a `spans` array of rows, up to 64 MiB. The first request sets the stream's columns and returns them.  After that, fields match columns by name. A missing field is null. A field with no column, or a value of the wrong type, goes to the `_extra` column. Every row must carry the time column, unless Hotdata sets `_ingested_at`. The call returns once the rows are accepted; they can be queried within seconds.
+/// Append rows to a stream. The body is a JSON object with a `spans` array of rows, up to 64 MiB. The first request sets the stream's columns and returns them.  After that, fields match columns by name. A missing field is null. A field with no column, or a value of the wrong type, goes to the `_extra` column. Every row must carry the time column, unless Hotdata sets `_ingested_at`, with a time from 1970-01-01T00:00:00Z up to 2200-01-01T00:00:00Z in the stream's time unit. A string that holds half of a UTF-16 surrogate pair keeps the replacement character (U+FFFD) in that half's place. The call returns once the rows are accepted; they can be queried within seconds.
 pub async fn ingest_stream_handler(
     configuration: &configuration::Configuration,
     stream_id: &str,

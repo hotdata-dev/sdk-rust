@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- chore(streams): clarify time range and character constraints
 - feat(query): add clickhouse dialect parameter support
 - feat(streams): add id_index_up_to_date field
 - feat(queries): add params field to query operations
