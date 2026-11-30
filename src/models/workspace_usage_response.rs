@@ -14,10 +14,13 @@ use serde::{Deserialize, Serialize};
 /// WorkspaceUsageResponse : Query and storage usage for a workspace.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WorkspaceUsageResponse {
-    /// Total `bytes_scanned` of succeeded and failed query runs since `since`. Reads served from cache are not counted.
+    /// Total `bytes_scanned` of succeeded and failed query runs since `since` (and before `until`). Reads served from cache are not counted.
     #[serde(rename = "bytes_scanned")]
     pub bytes_scanned: i64,
-    /// Number of succeeded and failed query runs since `since`.
+    /// Uncompressed bytes of the rows that streams stored since `since` (and before `until`), counted by the minute they were stored in: `since` and `until` are each truncated to the start of their minute, so two periods where one's `until` is the other's `since` count each row once. It is the size of the values the rows hold, not of the request body. A value kept as JSON text, such as an object under a key the stream has no column for, counts as it was written. Rows a stream refused are not counted.
+    #[serde(rename = "ingest_bytes")]
+    pub ingest_bytes: i64,
+    /// Number of succeeded and failed query runs since `since` (and before `until`).
     #[serde(rename = "query_count")]
     pub query_count: i64,
     /// Start of the period these totals cover.
@@ -34,22 +37,33 @@ pub struct WorkspaceUsageResponse {
         skip_serializing_if = "Option::is_none"
     )]
     pub storage_captured_at: Option<Option<String>>,
+    /// End of the period these totals cover (exclusive), when one was given.
+    #[serde(
+        rename = "until",
+        default,
+        with = "::serde_with::rust::double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub until: Option<Option<String>>,
 }
 
 impl WorkspaceUsageResponse {
     /// Query and storage usage for a workspace.
     pub fn new(
         bytes_scanned: i64,
+        ingest_bytes: i64,
         query_count: i64,
         since: String,
         storage_bytes: i64,
     ) -> WorkspaceUsageResponse {
         WorkspaceUsageResponse {
             bytes_scanned,
+            ingest_bytes,
             query_count,
             since,
             storage_bytes,
             storage_captured_at: None,
+            until: None,
         }
     }
 }

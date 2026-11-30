@@ -10,10 +10,10 @@ Method | HTTP request | Description
 
 ## get_usage
 
-> models::WorkspaceUsageResponse get_usage(since)
+> models::WorkspaceUsageResponse get_usage(since, until)
 Get workspace usage snapshot
 
-Get bytes scanned and query count since `since`, plus current storage size. Set `since` to the start of your billing period so the totals match your invoice.
+Get bytes scanned, query count and stream bytes ingested from `since` up to `until`, plus current storage size. Set `since` and `until` to the start and end of your billing period so the totals match your invoice.
 
 ### Parameters
 
@@ -21,6 +21,7 @@ Get bytes scanned and query count since `since`, plus current storage size. Set 
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **since** | Option<**String**> | Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC. |  |
+**until** | Option<**String**> | End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them. |  |
 
 ### Return type
 

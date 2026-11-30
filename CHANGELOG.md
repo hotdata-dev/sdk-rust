@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- feat(usage): add stream ingestion metrics and until parameter
 - chore(streams): clarify 429 response message
 - chore(streams): clarify time range and character constraints
 - feat(query): add clickhouse dialect parameter support
