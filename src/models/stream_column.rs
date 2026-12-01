@@ -21,7 +21,7 @@ pub struct StreamColumn {
         skip_serializing_if = "Option::is_none"
     )]
     pub from: Option<Option<Box<models::StreamColumnSource>>>,
-    /// True for the `large_text` column that has a text index. Omitted when false.
+    /// True for each `large_text` column that has a text index. Omitted when false.
     #[serde(rename = "indexed", skip_serializing_if = "Option::is_none")]
     pub indexed: Option<bool>,
     /// Column name.
