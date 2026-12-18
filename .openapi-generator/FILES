@@ -76,6 +76,10 @@ docs/JobStatus.md
 docs/JobStatusResponse.md
 docs/JobType.md
 docs/JobsApi.md
+docs/LicenseApi.md
+docs/LicenseKind.md
+docs/LicenseResponse.md
+docs/LicenseState.md
 docs/LineageAncestorInfo.md
 docs/LineageForkInfo.md
 docs/ListConnectionsResponse.md
@@ -123,6 +127,7 @@ docs/SetRollupWindowRequest.md
 docs/StreamColumn.md
 docs/StreamColumnHint.md
 docs/StreamColumnSource.md
+docs/StreamColumnUpdate.md
 docs/StreamResponse.md
 docs/StreamsApi.md
 docs/SubmitJobResponse.md
@@ -137,6 +142,7 @@ docs/UpdateEmbeddingProviderRequest.md
 docs/UpdateEmbeddingProviderResponse.md
 docs/UpdateManagedTableRequest.md
 docs/UpdateSavedQueryRequest.md
+docs/UpdateStreamRequest.md
 docs/UploadSessionResponse.md
 docs/UploadsApi.md
 docs/UpsertDatabaseContextRequest.md
@@ -154,6 +160,7 @@ src/apis/embedding_providers_api.rs
 src/apis/indexes_api.rs
 src/apis/information_schema_api.rs
 src/apis/jobs_api.rs
+src/apis/license_api.rs
 src/apis/mod.rs
 src/apis/query_api.rs
 src/apis/query_runs_api.rs
@@ -234,6 +241,9 @@ src/models/job_result.rs
 src/models/job_status.rs
 src/models/job_status_response.rs
 src/models/job_type.rs
+src/models/license_kind.rs
+src/models/license_response.rs
+src/models/license_state.rs
 src/models/lineage_ancestor_info.rs
 src/models/lineage_fork_info.rs
 src/models/list_connections_response.rs
@@ -277,6 +287,7 @@ src/models/set_rollup_window_request.rs
 src/models/stream_column.rs
 src/models/stream_column_hint.rs
 src/models/stream_column_source.rs
+src/models/stream_column_update.rs
 src/models/stream_response.rs
 src/models/submit_job_response.rs
 src/models/table_info.rs
@@ -290,6 +301,7 @@ src/models/update_embedding_provider_request.rs
 src/models/update_embedding_provider_response.rs
 src/models/update_managed_table_request.rs
 src/models/update_saved_query_request.rs
+src/models/update_stream_request.rs
 src/models/upload_session_response.rs
 src/models/upsert_database_context_request.rs
 src/models/upsert_database_context_response.rs

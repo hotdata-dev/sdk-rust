@@ -4,6 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**backfilling** | Option<**bool**> | True while a column indexed after the stream took rows is not yet indexed in the rows stored before. Searches on the column return the same rows either way, but they are slower until this is false. Omitted when false. | [optional]
 **from** | Option<[**models::StreamColumnSource**](StreamColumnSource.md)> |  | [optional]
 **indexed** | Option<**bool**> | True for each `large_text` column that has a text index. Omitted when false. | [optional]
 **name** | **String** | Column name. | 

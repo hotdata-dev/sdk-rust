@@ -8,6 +8,8 @@ Method | HTTP request | Description
 [**delete_stream_handler**](StreamsApi.md#delete_stream_handler) | **DELETE** /v1/streams/{stream_id} | Delete a stream
 [**get_stream_handler**](StreamsApi.md#get_stream_handler) | **GET** /v1/streams/{stream_id} | Get a stream
 [**ingest_stream_handler**](StreamsApi.md#ingest_stream_handler) | **POST** /v1/streams/{stream_id}/spans/ingest/sync | Append rows to a stream
+[**ingest_stream_unsuffixed_handler**](StreamsApi.md#ingest_stream_unsuffixed_handler) | **POST** /v1/streams/{stream_id}/spans/ingest | Append rows to a stream (same as /spans/ingest/sync)
+[**update_stream_handler**](StreamsApi.md#update_stream_handler) | **PATCH** /v1/streams/{stream_id} | Update a stream
 
 
 
@@ -107,7 +109,7 @@ Name | Type | Description  | Required | Notes
 > models::IngestStreamResponse ingest_stream_handler(stream_id, ingest_stream_request)
 Append rows to a stream
 
-Append rows to a stream. The body is a JSON object with a `spans` array of rows, up to 64 MiB. The first request sets the stream's columns and returns them.  After that, fields match columns by name. A missing field is null. A field with no column, or a value of the wrong type, goes to the `_extra` column. Every row must carry the time column, unless Hotdata sets `_ingested_at`, with a time from 1970-01-01T00:00:00Z up to 2200-01-01T00:00:00Z in the stream's time unit. A string that holds half of a UTF-16 surrogate pair keeps the replacement character (U+FFFD) in that half's place. The call returns once the rows are accepted; they can be queried within seconds.
+Append rows to a stream. The body is a JSON object with a `spans` array of rows, up to 64 MiB. The first request sets the stream's columns and returns them.  After that, fields match columns by name. A missing field is null. A field with no column, or a value of the wrong type, goes to the `_extra` column. Every row must carry the time column, unless Hotdata sets `_ingested_at`, with a time from 1970-01-01T00:00:00Z up to 2200-01-01T00:00:00Z in the stream's time unit. A string that holds half of a UTF-16 surrogate pair keeps the replacement character (U+FFFD) in that half's place. The call returns once the rows are accepted; they can be queried within seconds.  The body may be compressed with gzip: send it with `Content-Encoding: gzip`. The 64 MiB limit then applies both to the body as sent and to the body decompressed.
 
 ### Parameters
 
@@ -120,6 +122,68 @@ Name | Type | Description  | Required | Notes
 ### Return type
 
 [**models::IngestStreamResponse**](IngestStreamResponse.md)
+
+### Authorization
+
+[WorkspaceId](../README.md#WorkspaceId), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## ingest_stream_unsuffixed_handler
+
+> models::IngestStreamResponse ingest_stream_unsuffixed_handler(stream_id, ingest_stream_request)
+Append rows to a stream (same as /spans/ingest/sync)
+
+Append rows to a stream. This is the same call as `POST /v1/streams/{stream_id}/spans/ingest/sync`, with the same body, limits and answers, for clients that post to `<base>/spans/ingest`. It returns once the rows are accepted. The body may be compressed with gzip (`Content-Encoding: gzip`), as there.
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**stream_id** | **String** | Stream ID | [required] |
+**ingest_stream_request** | [**IngestStreamRequest**](IngestStreamRequest.md) |  | [required] |
+
+### Return type
+
+[**models::IngestStreamResponse**](IngestStreamResponse.md)
+
+### Authorization
+
+[WorkspaceId](../README.md#WorkspaceId), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## update_stream_handler
+
+> models::StreamResponse update_stream_handler(stream_id, update_stream_request)
+Update a stream
+
+Change the columns of an active stream. Today the one change is to add a text index to a `large_text` column, with `indexed: true`, so that searches on the column read less data. A column that is not `large_text` cannot be indexed, and a column with a text index cannot lose it.  Rows stored from then on are indexed at once, on every server within about 30 seconds. The rows stored before are indexed in the background. Until they are, the column shows `backfilling: true`. Searches return the same rows either way, but a search on the column is slower until then. A stream indexes at most 4 columns by default.
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**stream_id** | **String** | Stream ID | [required] |
+**update_stream_request** | [**UpdateStreamRequest**](UpdateStreamRequest.md) |  | [required] |
+
+### Return type
+
+[**models::StreamResponse**](StreamResponse.md)
 
 ### Authorization
 
