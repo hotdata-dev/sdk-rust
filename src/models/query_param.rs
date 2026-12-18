@@ -14,7 +14,6 @@ use serde::{Deserialize, Serialize};
 /// QueryParam : A parameter a saved query declares. Its SQL refers to it as `$name`.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct QueryParam {
-    /// Value used when an execution does not supply one. Without a default, every execution must supply the parameter. `null` is a valid default.
     #[serde(
         rename = "default",
         default,
