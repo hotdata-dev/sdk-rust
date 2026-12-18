@@ -14,6 +14,9 @@ use serde::{Deserialize, Serialize};
 /// StreamColumn : One column of a stream's table.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct StreamColumn {
+    /// True while a column indexed after the stream took rows is not yet indexed in the rows stored before. Searches on the column return the same rows either way, but they are slower until this is false. Omitted when false.
+    #[serde(rename = "backfilling", skip_serializing_if = "Option::is_none")]
+    pub backfilling: Option<bool>,
     #[serde(
         rename = "from",
         default,
@@ -39,6 +42,7 @@ impl StreamColumn {
     /// One column of a stream's table.
     pub fn new(name: String, role: String, r#type: String) -> StreamColumn {
         StreamColumn {
+            backfilling: None,
             from: None,
             indexed: None,
             name,

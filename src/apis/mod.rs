@@ -120,6 +120,7 @@ pub mod embedding_providers_api;
 pub mod indexes_api;
 pub mod information_schema_api;
 pub mod jobs_api;
+pub mod license_api;
 pub mod query_api;
 pub mod query_runs_api;
 pub mod results_api;

@@ -50,7 +50,34 @@ pub enum IngestStreamHandlerError {
     Status403(models::ApiErrorResponse),
     Status404(models::ApiErrorResponse),
     Status409(models::ApiErrorResponse),
+    Status413(models::ApiErrorResponse),
+    Status415(models::ApiErrorResponse),
     Status429(models::ApiErrorResponse),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`ingest_stream_unsuffixed_handler`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum IngestStreamUnsuffixedHandlerError {
+    Status400(models::ApiErrorResponse),
+    Status403(models::ApiErrorResponse),
+    Status404(models::ApiErrorResponse),
+    Status409(models::ApiErrorResponse),
+    Status413(models::ApiErrorResponse),
+    Status415(models::ApiErrorResponse),
+    Status429(models::ApiErrorResponse),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`update_stream_handler`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum UpdateStreamHandlerError {
+    Status400(models::ApiErrorResponse),
+    Status403(models::ApiErrorResponse),
+    Status404(models::ApiErrorResponse),
+    Status409(models::ApiErrorResponse),
     UnknownValue(serde_json::Value),
 }
 
@@ -247,7 +274,7 @@ pub async fn get_stream_handler(
     }
 }
 
-/// Append rows to a stream. The body is a JSON object with a `spans` array of rows, up to 64 MiB. The first request sets the stream's columns and returns them.  After that, fields match columns by name. A missing field is null. A field with no column, or a value of the wrong type, goes to the `_extra` column. Every row must carry the time column, unless Hotdata sets `_ingested_at`, with a time from 1970-01-01T00:00:00Z up to 2200-01-01T00:00:00Z in the stream's time unit. A string that holds half of a UTF-16 surrogate pair keeps the replacement character (U+FFFD) in that half's place. The call returns once the rows are accepted; they can be queried within seconds.
+/// Append rows to a stream. The body is a JSON object with a `spans` array of rows, up to 64 MiB. The first request sets the stream's columns and returns them.  After that, fields match columns by name. A missing field is null. A field with no column, or a value of the wrong type, goes to the `_extra` column. Every row must carry the time column, unless Hotdata sets `_ingested_at`, with a time from 1970-01-01T00:00:00Z up to 2200-01-01T00:00:00Z in the stream's time unit. A string that holds half of a UTF-16 surrogate pair keeps the replacement character (U+FFFD) in that half's place. The call returns once the rows are accepted; they can be queried within seconds.  The body may be compressed with gzip: send it with `Content-Encoding: gzip`. The 64 MiB limit then applies both to the body as sent and to the body decompressed.
 pub async fn ingest_stream_handler(
     configuration: &configuration::Configuration,
     stream_id: &str,
@@ -310,6 +337,149 @@ pub async fn ingest_stream_handler(
         let content = resp.text().await?;
         crate::http_log::log_response_body(&content);
         let entity: Option<IngestStreamHandlerError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent {
+            status,
+            content,
+            entity,
+        }))
+    }
+}
+
+/// Append rows to a stream. This is the same call as `POST /v1/streams/{stream_id}/spans/ingest/sync`, with the same body, limits and answers, for clients that post to `<base>/spans/ingest`. It returns once the rows are accepted. The body may be compressed with gzip (`Content-Encoding: gzip`), as there.
+pub async fn ingest_stream_unsuffixed_handler(
+    configuration: &configuration::Configuration,
+    stream_id: &str,
+    ingest_stream_request: models::IngestStreamRequest,
+) -> Result<models::IngestStreamResponse, Error<IngestStreamUnsuffixedHandlerError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_path_stream_id = stream_id;
+    let p_body_ingest_stream_request = ingest_stream_request;
+
+    let uri_str = format!(
+        "{}/v1/streams/{stream_id}/spans/ingest",
+        configuration.base_path,
+        stream_id = crate::apis::urlencode(p_path_stream_id)
+    );
+    let mut req_builder = configuration
+        .client
+        .request(reqwest::Method::POST, &uri_str);
+
+    if let Some(ref user_agent) = configuration.user_agent {
+        req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
+    }
+    if let Some(apikey) = configuration.api_keys.get("X-Workspace-Id") {
+        let key = apikey.key.clone();
+        let value = match apikey.prefix {
+            Some(ref prefix) => format!("{} {}", prefix, key),
+            None => key,
+        };
+        req_builder = req_builder.header("X-Workspace-Id", value);
+    };
+    if let Some(token) = configuration.resolve_bearer_token().await {
+        req_builder = req_builder.bearer_auth(token);
+    };
+    req_builder = req_builder.json(&p_body_ingest_stream_request);
+
+    let req = req_builder.build()?;
+    crate::http_log::log_request(&req);
+    // Route through the shared retry helper so HTTP 429 (OVERLOADED admission
+    // shedding) is retried per `configuration.retry` on every generated op, not
+    // just the hand-written query path. See crate::http::execute_retrying.
+    let resp = crate::http::execute_retrying(configuration, req).await?;
+
+    let status = resp.status();
+    crate::http_log::log_response_status(status);
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        crate::http_log::log_response_body(&content);
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::IngestStreamResponse`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `models::IngestStreamResponse`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        crate::http_log::log_response_body(&content);
+        let entity: Option<IngestStreamUnsuffixedHandlerError> =
+            serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent {
+            status,
+            content,
+            entity,
+        }))
+    }
+}
+
+/// Change the columns of an active stream. Today the one change is to add a text index to a `large_text` column, with `indexed: true`, so that searches on the column read less data. A column that is not `large_text` cannot be indexed, and a column with a text index cannot lose it.  Rows stored from then on are indexed at once, on every server within about 30 seconds. The rows stored before are indexed in the background. Until they are, the column shows `backfilling: true`. Searches return the same rows either way, but a search on the column is slower until then. A stream indexes at most 4 columns by default.
+pub async fn update_stream_handler(
+    configuration: &configuration::Configuration,
+    stream_id: &str,
+    update_stream_request: models::UpdateStreamRequest,
+) -> Result<models::StreamResponse, Error<UpdateStreamHandlerError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_path_stream_id = stream_id;
+    let p_body_update_stream_request = update_stream_request;
+
+    let uri_str = format!(
+        "{}/v1/streams/{stream_id}",
+        configuration.base_path,
+        stream_id = crate::apis::urlencode(p_path_stream_id)
+    );
+    let mut req_builder = configuration
+        .client
+        .request(reqwest::Method::PATCH, &uri_str);
+
+    if let Some(ref user_agent) = configuration.user_agent {
+        req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
+    }
+    if let Some(apikey) = configuration.api_keys.get("X-Workspace-Id") {
+        let key = apikey.key.clone();
+        let value = match apikey.prefix {
+            Some(ref prefix) => format!("{} {}", prefix, key),
+            None => key,
+        };
+        req_builder = req_builder.header("X-Workspace-Id", value);
+    };
+    if let Some(token) = configuration.resolve_bearer_token().await {
+        req_builder = req_builder.bearer_auth(token);
+    };
+    req_builder = req_builder.json(&p_body_update_stream_request);
+
+    let req = req_builder.build()?;
+    crate::http_log::log_request(&req);
+    // Route through the shared retry helper so HTTP 429 (OVERLOADED admission
+    // shedding) is retried per `configuration.retry` on every generated op, not
+    // just the hand-written query path. See crate::http::execute_retrying.
+    let resp = crate::http::execute_retrying(configuration, req).await?;
+
+    let status = resp.status();
+    crate::http_log::log_response_status(status);
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        crate::http_log::log_response_body(&content);
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::StreamResponse`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `models::StreamResponse`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        crate::http_log::log_response_body(&content);
+        let entity: Option<UpdateStreamHandlerError> = serde_json::from_str(&content).ok();
         Err(Error::ResponseError(ResponseContent {
             status,
             content,

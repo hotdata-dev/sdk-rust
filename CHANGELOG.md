@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- feat(streams): add license endpoint and stream ingestion capabilities
 - feat(streams): add indexed property to column definitions
 - feat(usage): add stream ingestion metrics and until parameter
 - chore(streams): clarify 429 response message
