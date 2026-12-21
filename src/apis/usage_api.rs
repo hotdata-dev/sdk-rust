@@ -25,10 +25,12 @@ pub async fn get_usage(
     configuration: &configuration::Configuration,
     since: Option<&str>,
     until: Option<&str>,
+    include_storage: Option<bool>,
 ) -> Result<models::WorkspaceUsageResponse, Error<GetUsageError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_query_since = since;
     let p_query_until = until;
+    let p_query_include_storage = include_storage;
 
     let uri_str = format!("{}/v1/usage", configuration.base_path);
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
@@ -38,6 +40,9 @@ pub async fn get_usage(
     }
     if let Some(ref param_value) = p_query_until {
         req_builder = req_builder.query(&[("until", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_include_storage {
+        req_builder = req_builder.query(&[("include_storage", &param_value.to_string())]);
     }
     if let Some(ref user_agent) = configuration.user_agent {
         req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());

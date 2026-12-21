@@ -26,10 +26,15 @@ pub struct WorkspaceUsageResponse {
     /// Start of the period these totals cover.
     #[serde(rename = "since")]
     pub since: String,
-    /// Bytes the workspace stores now: table data, uploads not yet loaded, and caches and indexes.
-    #[serde(rename = "storage_bytes")]
-    pub storage_bytes: i64,
-    /// When `storage_bytes` was measured.
+    /// Bytes the workspace stores now: table data, uploads not yet loaded, and caches and indexes. Absent when the request set `include_storage=false`.
+    #[serde(
+        rename = "storage_bytes",
+        default,
+        with = "::serde_with::rust::double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub storage_bytes: Option<Option<i64>>,
+    /// When `storage_bytes` was measured. Absent when the request set `include_storage=false`.
     #[serde(
         rename = "storage_captured_at",
         default,
@@ -54,14 +59,13 @@ impl WorkspaceUsageResponse {
         ingest_bytes: i64,
         query_count: i64,
         since: String,
-        storage_bytes: i64,
     ) -> WorkspaceUsageResponse {
         WorkspaceUsageResponse {
             bytes_scanned,
             ingest_bytes,
             query_count,
             since,
-            storage_bytes,
+            storage_bytes: None,
             storage_captured_at: None,
             until: None,
         }
