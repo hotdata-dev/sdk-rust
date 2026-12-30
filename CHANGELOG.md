@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- chore(results): clarify handling of duplicate columns and null values in csv
 - feat(spans): add 408 timeout response to ingest endpoints
 - feat(usage): make storage fields optional with include_storage param
 - chore(queries): remove type constraint from param default
